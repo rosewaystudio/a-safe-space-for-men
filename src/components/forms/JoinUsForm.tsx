@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import { Users, Heart, Calendar, Mail, Phone, User, MapPin, CheckCircle, AlertCircle, MessageSquare } from 'lucide-react';
 
@@ -65,7 +63,7 @@ const JoinUsForm = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    
+
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
       setFormData(prev => ({ ...prev, [name]: checked }));
@@ -73,7 +71,7 @@ const JoinUsForm = () => {
       setFormData(prev => ({ ...prev, [name]: value }));
     } else {
       setFormData(prev => ({ ...prev, [name]: value }));
-      
+
       // Clear "Other" text field if referral source changes away from "Other"
       if (name === 'hearAboutUs' && !value.includes('Other')) {
         setFormData(prev => ({ ...prev, hearAboutUsOther: '' }));
@@ -107,10 +105,10 @@ const JoinUsForm = () => {
     try {
       // Create FormData object for Netlify
       const formParams = new URLSearchParams();
-      
+
       // Add form name for Netlify
       formParams.append('form-name', 'join-us');
-      
+
       // Add all form fields
       formParams.append('firstName', formData.firstName);
       formParams.append('lastName', formData.lastName);
@@ -129,9 +127,19 @@ const JoinUsForm = () => {
       formParams.append('agreeToContact', formData.agreeToContact ? 'Yes' : 'No');
       formParams.append('agreeToTerms', formData.agreeToTerms ? 'Yes' : 'No');
       formParams.append('submissionDate', new Date().toISOString());
+      // Honeypot field — must be present (and empty) in the submitted body,
+      // not just declared in the static form mirror, for Netlify's spam
+      // check to evaluate correctly.
+      formParams.append('bot-field', '');
 
-      // Submit to Netlify
-      const response = await fetch('/_forms.html', {
+      // Submit to Netlify.
+      // IMPORTANT: this must POST to a real, live page path — never to the
+      // static "/_forms.html" file. That file exists ONLY so Netlify's
+      // build-time bot can discover the form schema; it is not a runtime
+      // submission endpoint and will 404 on POST. Posting to the site root
+      // is the standard, resilient target for Netlify Forms + client-rendered
+      // React forms.
+      const response = await fetch('/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded'
@@ -185,21 +193,21 @@ const JoinUsForm = () => {
           <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-6 mb-6">
             <h3 className="font-semibold text-emerald-800 mb-2">What's Next?</h3>
             <ul className="text-emerald-700 text-left space-y-2">
-              <li>• You'll receive a welcome email within 24 hours</li>
-              <li>• We'll notify you about upcoming support groups and workshops</li>
-              <li>• Check out our resources page for immediate support</li>
-              <li>• Follow us on social media for community updates</li>
+              <li>&bull; You'll receive a welcome email within 24 hours</li>
+              <li>&bull; We'll notify you about upcoming support groups and workshops</li>
+              <li>&bull; Check out our resources page for immediate support</li>
+              <li>&bull; Follow us on social media for community updates</li>
             </ul>
           </div>
           <div className="space-y-4">
-            <a 
-              href="/resources" 
+            <a
+              href="/resources"
               className="inline-block bg-emerald-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition-colors mr-4"
             >
               Explore Resources
             </a>
-            <a 
-              href="/" 
+            <a
+              href="/"
               className="inline-block border-2 border-emerald-600 text-emerald-600 px-6 py-3 rounded-lg font-semibold hover:bg-emerald-50 transition-colors"
             >
               Return Home
@@ -219,18 +227,18 @@ const JoinUsForm = () => {
           <div>
             <h3 className="text-lg font-semibold text-blue-800 mb-2">Important Notice</h3>
             <p className="text-blue-700 text-sm leading-relaxed">
-              A Safe Space For Men provides educational resources and community support. We are not a substitute for professional mental health care. 
-              If you are experiencing a mental health crisis, please contact 988 (Suicide & Crisis Lifeline) or call 911 immediately. 
+              A Safe Space For Men provides educational resources and community support. We are not a substitute for professional mental health care.
+              If you are experiencing a mental health crisis, please contact 988 (Suicide & Crisis Lifeline) or call 911 immediately.
               By joining our community, you acknowledge that we provide peer support and educational resources, not clinical treatment.
             </p>
           </div>
         </div>
       </div>
 
-      <form 
-        name="join-us" 
-        method="POST" 
-        data-netlify="true" 
+      <form
+        name="join-us"
+        method="POST"
+        data-netlify="true"
         data-netlify-honeypot="bot-field"
         onSubmit={handleSubmit}
         className="bg-white rounded-lg shadow-lg p-8"
@@ -274,7 +282,7 @@ const JoinUsForm = () => {
               placeholder="Enter your first name"
             />
           </div>
-          
+
           <div>
             <label htmlFor="lastName" className="block text-sm font-semibold text-gray-700 mb-2">
               Last Name *
@@ -309,7 +317,7 @@ const JoinUsForm = () => {
               placeholder="your.email@example.com"
             />
           </div>
-          
+
           <div>
             <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-2">
               Phone Number
@@ -358,8 +366,8 @@ const JoinUsForm = () => {
                     {method.label}
                   </span>
                   <div className={`ml-auto w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                    formData.preferredContact === method.value 
-                      ? 'border-emerald-500' 
+                    formData.preferredContact === method.value
+                      ? 'border-emerald-500'
                       : 'border-gray-300'
                   }`}>
                     {formData.preferredContact === method.value && (
@@ -388,7 +396,7 @@ const JoinUsForm = () => {
               placeholder="Detroit"
             />
           </div>
-          
+
           <div>
             <label htmlFor="state" className="block text-sm font-semibold text-gray-700 mb-2">
               State
@@ -428,7 +436,7 @@ const JoinUsForm = () => {
               </option>
             ))}
           </select>
-          
+
           {/* Conditional "Other" text field */}
           {formData.hearAboutUs.includes('Other') && (
             <div className="mt-4">
@@ -496,7 +504,7 @@ const JoinUsForm = () => {
                   Interested in Volunteering for Events
                 </span>
                 <span className="text-sm text-emerald-700">
-                  Help us organize and support community events, workshops, and support group sessions. 
+                  Help us organize and support community events, workshops, and support group sessions.
                   We'll reach out with volunteer opportunities that match your interests and availability.
                 </span>
               </div>
@@ -582,11 +590,11 @@ const JoinUsForm = () => {
               required
             />
             <span className="text-sm text-gray-700">
-              I agree to be contacted by A Safe Space For Men regarding events, workshops, and volunteer opportunities. 
+              I agree to be contacted by A Safe Space For Men regarding events, workshops, and volunteer opportunities.
               You can unsubscribe at any time. *
             </span>
           </label>
-          
+
           <label className="flex items-start">
             <input
               type="checkbox"
@@ -597,7 +605,7 @@ const JoinUsForm = () => {
               required
             />
             <span className="text-sm text-gray-700">
-              I understand that A Safe Space For Men provides peer support and educational resources, not clinical treatment. 
+              I understand that A Safe Space For Men provides peer support and educational resources, not clinical treatment.
               I acknowledge the disclaimer above regarding mental health crises. *
             </span>
           </label>
