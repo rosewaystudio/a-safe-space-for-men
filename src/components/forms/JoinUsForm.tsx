@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from 'react';
 import { Users, Heart, Calendar, Mail, Phone, User, MapPin, CheckCircle, AlertCircle, MessageSquare } from 'lucide-react';
 
