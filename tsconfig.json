@@ -12,7 +12,7 @@
 
     /* Modules - KEY CHANGES HERE */
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowImportingTsExtensions": false,
     "resolveJsonModule": true,
     "isolatedModules": true,
@@ -58,7 +58,6 @@
     ],
 
     /* Path Mapping - SIMPLIFIED AND MORE EXPLICIT */
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
