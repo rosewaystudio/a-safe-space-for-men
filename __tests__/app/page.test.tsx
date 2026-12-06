@@ -1,256 +1,154 @@
 import React from 'react'
 import { screen, within } from '@testing-library/react'
 import { render } from '../utils/test-utils'
-import HomePage from '@/app/page'
+import HomePage, { generateMetadata } from '@/app/page'
+import { getUpcomingEventsForHome } from '@/data/events'
+import type { Event } from '@/types/events'
 
-describe('HomePage Component', () => {
-  describe('Hero Section', () => {
-    it('renders the main hero content', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByRole('heading', { level: 1, name: /empower your journey/i })).toBeInTheDocument()
-      expect(screen.getByText(/together, we can break the stigma and foster hope/i)).toBeInTheDocument()
-    })
+jest.mock('@/data/events', () => ({
+  ...jest.requireActual('@/data/events'),
+  getUpcomingEventsForHome: jest.fn(),
+}))
+const mockUpcoming = getUpcomingEventsForHome as jest.MockedFunction<typeof getUpcomingEventsForHome>
 
-    it('displays the mission statement prominently', () => {
-      render(<HomePage />)
-      
-      const missionText = screen.getByText(/a safe space for men aims to foster resilience/i)
-      expect(missionText).toBeInTheDocument()
-    })
+const sampleEvent: Event = {
+  id: 99,
+  title: 'Test Support Circle',
+  description: 'A test gathering',
+  date: '2099-01-15',
+  time: '6:00 PM - 8:00 PM',
+  location: 'Test Barbershop, Detroit',
+  locationType: 'in-person',
+  category: 'support-group',
+  cost: 'Free',
+  tags: ['Support'],
+}
 
-    it('includes call-to-action buttons', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByRole('link', { name: /join our community/i })).toHaveAttribute('href', '/join')
-      expect(screen.getByRole('link', { name: /learn more/i })).toHaveAttribute('href', '/about')
-    })
+const sectionByHeading = (name: RegExp) =>
+  screen.getByRole('heading', { level: 2, name }).closest('section') as HTMLElement
 
-    it('displays the break the stigma image with proper alt text', () => {
-      render(<HomePage />)
-      
-      const heroImage = screen.getByRole('img', { name: /break the stigma.*green awareness ribbon/i })
-      expect(heroImage).toBeInTheDocument()
-      expect(heroImage).toHaveAttribute('src', '/images/breakthestigma-green.png')
-    })
+describe('HomePage', () => {
+  beforeEach(() => {
+    mockUpcoming.mockReturnValue([sampleEvent])
   })
 
-  describe('Mission Statement Section', () => {
-    it('displays the complete mission statement', () => {
+  describe('Structure', () => {
+    it('has exactly one h1', () => {
       render(<HomePage />)
-      
-      expect(screen.getByRole('heading', { name: /our mission/i })).toBeInTheDocument()
-      expect(screen.getByText(/create a safe, supportive, and non-judgmental space/i)).toBeInTheDocument()
-      expect(screen.getByText(/breaking down societal stigmas/i)).toBeInTheDocument()
-    })
-  })
-
-  describe('Statistics Section', () => {
-    it('displays mental health statistics', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByRole('heading', { name: /the reality we're addressing/i })).toBeInTheDocument()
-      
-      // Check for key statistics
-      expect(screen.getByText('64%')).toBeInTheDocument()
-      expect(screen.getByText(/moderate-high stress/i)).toBeInTheDocument()
-      
-      expect(screen.getByText('40%')).toBeInTheDocument()
-      expect(screen.getByText(/never discussed their mental health/i)).toBeInTheDocument()
-      
-      expect(screen.getByText('4x')).toBeInTheDocument()
-      expect(screen.getByText(/higher suicide rate than women/i)).toBeInTheDocument()
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     })
 
-    it('includes proper icons for statistics', () => {
+    it.each([
+      /how we support you/i,
+      /you're not alone/i,
+      /this is for you if/i,
+      /stories from our community/i,
+      /upcoming events/i,
+      /our partners/i,
+      /support our mission/i,
+    ])('renders the %s section', heading => {
+      render(<HomePage />)
+      expect(screen.getByRole('heading', { level: 2, name: heading })).toBeInTheDocument()
+    })
+
+    it('exposes a #donation anchor target', () => {
       const { container } = render(<HomePage />)
-      
-      const statCards = container.querySelectorAll('[class*="bg-white"][class*="rounded-lg"]')
-      expect(statCards.length).toBeGreaterThanOrEqual(4)
+      expect(container.querySelector('section#donation')).not.toBeNull()
     })
   })
 
-  describe('Testimonials Section', () => {
-    it('displays community testimonials', () => {
+  describe('Hero calls to action', () => {
+    it('links Join Our Community to /join and Start Here to /start-here', () => {
       render(<HomePage />)
-      
-      expect(screen.getByRole('heading', { name: /voices from our community/i })).toBeInTheDocument()
-      
-      // Check for testimonial content
-      expect(screen.getByText(/helped me realize I wasn't alone/i)).toBeInTheDocument()
-      expect(screen.getByText(/changed my perspective on vulnerability/i)).toBeInTheDocument()
-      expect(screen.getByText(/literally saved my life/i)).toBeInTheDocument()
-    })
-
-    it('includes testimonial attribution', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByText('Marcus T.')).toBeInTheDocument()
-      expect(screen.getByText('David L.')).toBeInTheDocument()
-      expect(screen.getByText('James R.')).toBeInTheDocument()
+      const hero = screen.getByRole('heading', { level: 1 }).closest('section') as HTMLElement
+      expect(within(hero).getByRole('link', { name: /join our community/i })).toHaveAttribute('href', '/join')
+      expect(within(hero).getByRole('link', { name: /start here/i })).toHaveAttribute('href', '/start-here')
     })
   })
 
-  describe('Events Section', () => {
-    it('displays upcoming events preview', () => {
+  describe('Support types', () => {
+    it('routes each "Learn More" card to its page', () => {
       render(<HomePage />)
-      
-      expect(screen.getByRole('heading', { name: /upcoming events/i })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: /view all events/i })).toHaveAttribute('href', '/events')
-    })
-
-    it('shows event details', () => {
-      render(<HomePage />)
-      
-      // Check for sample events
-      expect(screen.getByText(/mental health workshop/i)).toBeInTheDocument()
-      expect(screen.getByText(/support group meeting/i)).toBeInTheDocument()
-      expect(screen.getByText(/community wellness walk/i)).toBeInTheDocument()
-    })
-
-    it('includes event metadata', () => {
-      render(<HomePage />)
-      
-      // Look for date and time patterns
-      expect(screen.getByText(/august 15, 2025/i)).toBeInTheDocument()
-      expect(screen.getByText(/6:00 PM - 8:00 PM/i)).toBeInTheDocument()
+      const links = within(sectionByHeading(/how we support you/i)).getAllByRole('link', { name: /learn more/i })
+      expect(links.map(l => l.getAttribute('href'))).toEqual(['/join', '/find-support', '/about'])
     })
   })
 
-  describe('Community Partners Section', () => {
-    it('displays partner organizations', () => {
+  describe('Statistics', () => {
+    it('renders three stats and a next-step link', () => {
       render(<HomePage />)
-      
-      expect(screen.getByRole('heading', { name: /community partners/i })).toBeInTheDocument()
-      
-      // Check for partner names
-      expect(screen.getByText(/detroit mental health alliance/i)).toBeInTheDocument()
-      expect(screen.getByText(/michigan men's health initiative/i)).toBeInTheDocument()
+      const section = sectionByHeading(/you're not alone/i)
+      expect(within(section).getAllByText(/^(75%|3x|1 in 5)$/)).toHaveLength(3)
+      expect(within(section).getByRole('link', { name: /take the first step/i })).toHaveAttribute('href', '/start-here')
     })
   })
 
-  describe('Donation Section', () => {
-    it('displays donation call-to-action', () => {
+  describe('Testimonials', () => {
+    it('renders each testimonial as a blockquote with an attribution', () => {
       render(<HomePage />)
-      
-      expect(screen.getByRole('heading', { name: /support our mission/i })).toBeInTheDocument()
-      expect(screen.getByText(/your donation helps us create safe spaces/i)).toBeInTheDocument()
-    })
-
-    it('shows impact messaging', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByText('$25')).toBeInTheDocument()
-      expect(screen.getByText(/supports one man attending a mental health workshop/i)).toBeInTheDocument()
-      
-      expect(screen.getByText('$50')).toBeInTheDocument()
-      expect(screen.getByText('$100')).toBeInTheDocument()
-      expect(screen.getByText('$250')).toBeInTheDocument()
-    })
-
-    it('includes tax-deductible notice', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByText(/501\(c\)\(3\) organization/i)).toBeInTheDocument()
-      expect(screen.getByText(/tax-deductible/i)).toBeInTheDocument()
-    })
-
-    it('has donation section ID for anchor links', () => {
-      const { container } = render(<HomePage />)
-      
-      const donationSection = container.querySelector('#donation')
-      expect(donationSection).toBeInTheDocument()
+      const section = sectionByHeading(/stories from our community/i)
+      expect(section.querySelectorAll('blockquote')).toHaveLength(3)
+      expect(section.querySelectorAll('cite')).toHaveLength(3)
     })
   })
 
-  describe('Accessibility', () => {
-    it('has proper heading hierarchy', () => {
-      const { container } = render(<HomePage />)
-      
-      // Should have exactly one h1
-      const h1Elements = container.querySelectorAll('h1')
-      expect(h1Elements).toHaveLength(1)
-      expect(h1Elements[0]).toHaveTextContent(/empower your journey/i)
-      
-      // Should have multiple h2s for sections
-      const h2Elements = container.querySelectorAll('h2')
-      expect(h2Elements.length).toBeGreaterThan(3)
-    })
-
-    it('includes proper alt text for images', () => {
+  describe('Upcoming events', () => {
+    it('renders each upcoming event as an article with date, time and location', () => {
       render(<HomePage />)
-      
-      const images = screen.getAllByRole('img')
-      images.forEach(img => {
-        expect(img).toHaveAttribute('alt')
-        expect(img.getAttribute('alt')).not.toBe('')
-      })
+      const section = sectionByHeading(/upcoming events/i)
+      const articles = within(section).getAllByRole('article')
+      expect(articles).toHaveLength(1)
+      const card = articles[0]
+      expect(within(card).getByRole('heading', { level: 3, name: sampleEvent.title })).toBeInTheDocument()
+      expect(card.querySelector('time')).toHaveTextContent(sampleEvent.date)
+      expect(card).toHaveTextContent(sampleEvent.time)
+      expect(card).toHaveTextContent(sampleEvent.location)
+      expect(within(card).getByRole('link', { name: /learn more/i })).toHaveAttribute('href', '/events')
     })
 
-    it('uses semantic HTML for content sections', () => {
-      const { container } = render(<HomePage />)
-      
-      const sections = container.querySelectorAll('section')
-      expect(sections.length).toBeGreaterThan(5)
-    })
-
-    it('provides accessible form elements in donation section', () => {
+    it('always links to the full events page', () => {
       render(<HomePage />)
-      
-      // DonationForm should be rendered with proper accessibility
-      const donationSection = screen.getByText(/support our mission/i).closest('section')
-      expect(donationSection).toBeInTheDocument()
+      expect(
+        within(sectionByHeading(/upcoming events/i)).getByRole('link', { name: /view all events/i })
+      ).toHaveAttribute('href', '/events')
+    })
+
+    it('renders no event cards when there are no upcoming events', () => {
+      mockUpcoming.mockReturnValue([])
+      render(<HomePage />)
+      expect(within(sectionByHeading(/upcoming events/i)).queryAllByRole('article')).toHaveLength(0)
     })
   })
 
-  describe('Performance', () => {
-    it('uses Next.js Image component for optimization', () => {
+  describe('Partners', () => {
+    it('opens every partner link in a new tab with rel=noopener', () => {
       render(<HomePage />)
-      
-      const optimizedImages = screen.getAllByTestId('next-image')
-      expect(optimizedImages.length).toBeGreaterThan(0)
-    })
-
-    it('includes priority loading for hero image', () => {
-      render(<HomePage />)
-      
-      const heroImage = screen.getByRole('img', { name: /break the stigma/i })
-      expect(heroImage).toHaveAttribute('data-priority', 'true')
-    })
-  })
-
-  describe('Links and Navigation', () => {
-    it('all internal links point to correct pages', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByRole('link', { name: /join our community/i })).toHaveAttribute('href', '/join')
-      expect(screen.getByRole('link', { name: /learn more/i })).toHaveAttribute('href', '/about')
-      expect(screen.getByRole('link', { name: /view all events/i })).toHaveAttribute('href', '/events')
-    })
-
-    it('donation anchor links work correctly', () => {
-      render(<HomePage />)
-      
-      const donateLinks = screen.getAllByRole('link', { name: /donate/i })
-      donateLinks.forEach(link => {
-        expect(link.getAttribute('href')).toMatch(/#donation$/)
+      const links = within(sectionByHeading(/our partners/i)).getAllByRole('link')
+      expect(links).toHaveLength(5)
+      links.forEach(link => {
+        expect(link.getAttribute('href')).toMatch(/^https:\/\//)
+        expect(link).toHaveAttribute('target', '_blank')
+        expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
       })
     })
   })
 
-  describe('Content Integrity', () => {
-    it('displays consistent organization messaging', () => {
+  describe('Donation', () => {
+    it('routes the donate CTA with homepage source tracking', () => {
       render(<HomePage />)
-      
-      const orgName = screen.getAllByText(/a safe space for men/i)
-      expect(orgName.length).toBeGreaterThan(0)
+      expect(
+        within(sectionByHeading(/support our mission/i)).getByRole('link', { name: /donate/i })
+      ).toHaveAttribute('href', '/donate?source=homepage-donation')
     })
+  })
 
-    it('includes mental health focus throughout content', () => {
-      render(<HomePage />)
-      
-      expect(screen.getByText(/mental health/i)).toBeInTheDocument()
-      expect(screen.getByText(/emotional well-being/i)).toBeInTheDocument()
+  describe('Metadata', () => {
+    it('returns title, description and an Open Graph image', async () => {
+      const meta = await generateMetadata()
+      expect(meta.title).toMatch(/a safe space for men/i)
+      expect(meta.description).toBeTruthy()
+      expect(meta.openGraph?.url).toBe('https://asafespaceformen.org')
+      expect(meta.openGraph?.images).toBeDefined()
     })
   })
 })

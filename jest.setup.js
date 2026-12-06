@@ -28,7 +28,7 @@ jest.mock('next/navigation', () => ({
 jest.mock('next/image', () => ({
   __esModule: true,
   default: (props) => {
-    const { src, alt, width, height, priority, className, ...otherProps } = props
+    const { src, alt, width, height, priority, className, fill, sizes, quality, placeholder, blurDataURL, ...otherProps } = props
     return (
       <img
         src={src}

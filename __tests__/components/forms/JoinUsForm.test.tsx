@@ -659,7 +659,7 @@ describe('JoinUsForm Component', () => {
 
       await waitFor(() => {
         expect(global.fetch).toHaveBeenCalledWith(
-          '/_forms.html',
+          '/',
           expect.objectContaining({
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

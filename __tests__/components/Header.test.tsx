@@ -1,235 +1,133 @@
 import React from 'react'
-import { screen, fireEvent, waitFor } from '@testing-library/react'
-import { render, getCrisisLinks, getNavigationItems } from '../utils/test-utils'
+import { screen, within } from '@testing-library/react'
+import { render } from '../utils/test-utils'
 import { usePathname } from 'next/navigation'
-import Header from '@/components/Header'
+import Header from '@/components/layout/Header'
 
-// Mock next/navigation
 const mockUsePathname = usePathname as jest.MockedFunction<typeof usePathname>
 
-describe('Header Component', () => {
+const NAV_LINKS: Array<[string, string]> = [
+  ['Home', '/'],
+  ['About', '/about'],
+  ['Start Here', '/start-here'],
+  ['Find Support', '/find-support'],
+  ['Join', '/join'],
+  ['Events', '/events'],
+]
+
+const getDesktopNav = () => {
+  // Desktop links live in the first link group inside <nav>; mobile menu is not rendered until opened
+  return screen.getByRole('navigation')
+}
+
+describe('Header', () => {
   beforeEach(() => {
     mockUsePathname.mockReturnValue('/')
   })
 
-  describe('Crisis Support Resources', () => {
-    it('displays crisis resources prominently at the top', () => {
+  describe('Branding', () => {
+    it('renders the logo image with descriptive alt text', () => {
       render(<Header />)
-      
-      const crisisBar = screen.getByRole('banner', { name: /crisis/i }) || 
-                       screen.getByText(/emergency/i).closest('div')
-      expect(crisisBar).toBeInTheDocument()
-      //expect(crisisBar).toHaveClass(/bg-red/i)
+      expect(screen.getByRole('img', { name: /a safe space for men logo/i })).toBeInTheDocument()
     })
 
-    it('provides functional crisis hotline links', () => {
-      const { container } = render(<Header />)
-      const crisisLinks = getCrisisLinks(container)
-      
-      expect(crisisLinks.crisisLine).toBeInTheDocument()
-      expect(crisisLinks.crisisLine).toHaveAttribute('href', 'tel:988')
-      
-      expect(crisisLinks.emergency).toBeInTheDocument()
-      expect(crisisLinks.emergency).toHaveAttribute('href', 'tel:911')
-    })
-
-    it('displays crisis text line information', () => {
-      const { container } = render(<Header />)
-      
-      expect(screen.getByText(/HOME to 741741/i)).toBeInTheDocument()
-    })
-
-    it('ensures crisis resources are accessible via keyboard', async () => {
-      const { user } = render(<Header />)
-      
-      const crisisLink = screen.getByRole('link', { name: /988 crisis lifeline/i })
-      await user.tab()
-      
-      expect(crisisLink).toHaveFocus()
-    })
-  })
-
-  describe('Navigation', () => {
-    it('renders all navigation items correctly', () => {
-      const { container } = render(<Header />)
-      const navItems = getNavigationItems(container)
-      
-      const expectedItems = ['Home', 'About Us', 'Join Us', 'Resources', 'Events']
-      expectedItems.forEach(item => {
-        expect(screen.getByRole('link', { name: item })).toBeInTheDocument()
-      })
-    })
-
-    it('highlights active navigation item', () => {
-      mockUsePathname.mockReturnValue('/about')
+    it('links the logo block to the homepage', () => {
       render(<Header />)
-      
-      const aboutLink = screen.getByRole('link', { name: /about us/i })
-      //expect(aboutLink).toHaveClass(/text-emerald-600/)
-      //expect(aboutLink).toHaveClass(/font-semibold/)
-    })
-
-    it('handles home page active state correctly', () => {
-      mockUsePathname.mockReturnValue('/')
-      render(<Header />)
-      
-      const homeLink = screen.getByRole('link', { name: /home/i })
-      //expect(homeLink).toHaveClass(/text-emerald-600/)
-    })
-  })
-
-  describe('Logo and Branding', () => {
-    it('displays the organization logo', () => {
-      render(<Header />)
-      
-      const logo = screen.getByRole('img', { name: /a safe space for men logo/i })
-      expect(logo).toBeInTheDocument()
-      expect(logo).toHaveAttribute('src', '/images/handshake-wordcloud.png')
-    })
-
-    it('includes organization name and tagline', () => {
-      render(<Header />)
-      
-      expect(screen.getByText('A Safe Space For Men')).toBeInTheDocument()
-      expect(screen.getByText(/creating community for men's mental health/i)).toBeInTheDocument()
-    })
-
-    it('logo links to homepage', () => {
-      render(<Header />)
-      
-      const logoLink = screen.getByRole('link', { name: /a safe space for men logo/i })
+      const logoLink = screen.getByRole('img', { name: /logo/i }).closest('a')
       expect(logoLink).toHaveAttribute('href', '/')
     })
   })
 
-  describe('Mobile Navigation', () => {
-    it('shows mobile menu button on mobile', () => {
+  describe('Desktop navigation', () => {
+    it.each(NAV_LINKS)('links "%s" to %s', (label, href) => {
       render(<Header />)
-      
-      const menuButton = screen.getByRole('button', { name: /open menu/i })
-      expect(menuButton).toBeInTheDocument()
-      //expect(menuButton).toHaveClass(/md:hidden/)
+      const link = within(getDesktopNav()).getByRole('link', { name: new RegExp(`^${label}$`, 'i') })
+      expect(link).toHaveAttribute('href', href)
     })
 
-    it('toggles mobile menu when button is clicked', async () => {
-      const { user } = render(<Header />)
-      
-      const menuButton = screen.getByRole('button', { name: /open menu/i })
-      
-      // Menu should be closed initially
-      expect(screen.queryByRole('link', { name: /home/i })).not.toBeVisible()
-      
-      // Open menu
-      await user.click(menuButton)
-      
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /close menu/i })).toBeInTheDocument()
-      })
-    })
-
-    it('closes mobile menu when navigation item is clicked', async () => {
-      const { user } = render(<Header />)
-      
-      const menuButton = screen.getByRole('button', { name: /open menu/i })
-      await user.click(menuButton)
-      
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /close menu/i })).toBeInTheDocument()
-      })
-      
-      const aboutLink = screen.getAllByRole('link', { name: /about us/i })[1] // Mobile version
-      await user.click(aboutLink)
-      
-      await waitFor(() => {
-        expect(screen.getByRole('button', { name: /open menu/i })).toBeInTheDocument()
-      })
-    })
-
-    it('provides accessible mobile menu with proper ARIA attributes', async () => {
-      const { user } = render(<Header />)
-      
-      const menuButton = screen.getByRole('button', { name: /open menu/i })
-      expect(menuButton).toHaveAttribute('aria-expanded', 'false')
-      
-      await user.click(menuButton)
-      
-      await waitFor(() => {
-        const closeButton = screen.getByRole('button', { name: /close menu/i })
-        expect(closeButton).toHaveAttribute('aria-expanded', 'true')
-      })
-    })
-  })
-
-  describe('Donate Button', () => {
-    it('displays donate button prominently', () => {
+    it('renders the Home item as an icon with an accessible text label', () => {
       render(<Header />)
-      
-      const donateButtons = screen.getAllByRole('link', { name: /donate now/i })
-      expect(donateButtons.length).toBeGreaterThan(0)
-      
-      donateButtons.forEach(button => {
-        expect(button).toHaveAttribute('href', '/#donation')
-        //expect(button).toHaveClass(/bg-emerald-600/)
-      })
+      const home = screen.getByRole('link', { name: /^home$/i })
+      expect(home.querySelector('.sr-only')).toHaveTextContent('Home')
+      expect(home.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     })
-  })
 
-  describe('Accessibility', () => {
-    it('has proper heading hierarchy', () => {
+    it('routes the Donate button with header-nav source tracking', () => {
+      render(<Header />)
+      expect(screen.getByRole('link', { name: /donate now/i })).toHaveAttribute(
+        'href',
+        '/donate?source=header-nav'
+      )
+    })
+
+    it('does not render crisis resources in the header (they live in the footer)', () => {
       const { container } = render(<Header />)
-      
-      // Should not have h1 in header (that's for page content)
-      const h1Elements = container.querySelectorAll('h1')
-      expect(h1Elements).toHaveLength(0)
-    })
-
-    it('provides focus indicators for interactive elements', () => {
-      const { container } = render(<Header />)
-      
-      const interactiveElements = container.querySelectorAll('a, button')
-      interactiveElements.forEach(element => {
-        //expect(element).toHaveClass(/focus:/)
-      })
-    })
-
-    it('uses semantic HTML structure', () => {
-      const { container } = render(<Header />)
-      
-      const nav = container.querySelector('nav')
-      expect(nav).toBeInTheDocument()
-      
-      const crisisSection = container.querySelector('[role="banner"]') ||
-                           container.querySelector('div') // Crisis bar
-      expect(crisisSection).toBeInTheDocument()
+      expect(container.querySelector('a[href^="tel:"]')).toBeNull()
+      expect(container.querySelector('a[href^="sms:"]')).toBeNull()
     })
   })
 
-  describe('Responsive Behavior', () => {
-    it('shows desktop navigation on larger screens', () => {
+  describe('Active state', () => {
+    it('marks only Home active on "/"', () => {
       render(<Header />)
-      
-      const desktopNav = screen.getByRole('link', { name: /home/i })
-      //expect(desktopNav.closest('div')).toHaveClass(/hidden.*md:flex/)
+      expect(screen.getByRole('link', { name: /^home$/i }).className).toMatch(/text-emerald-600/)
+      expect(screen.getByRole('link', { name: /^about$/i }).className).not.toMatch(/border-emerald-600/)
     })
 
-    it('adapts logo size for mobile', () => {
+    it('marks the matching section active on nested routes', () => {
+      mockUsePathname.mockReturnValue('/events/register')
       render(<Header />)
-      
-      const logoContainer = screen.getByRole('img').parentElement
-      //expect(logoContainer).toHaveClass(/w-12.*h-12/)
+      expect(screen.getByRole('link', { name: /^events$/i }).className).toMatch(/border-emerald-600/)
+      expect(screen.getByRole('link', { name: /^about$/i }).className).not.toMatch(/border-emerald-600/)
     })
   })
 
-  describe('Error Handling', () => {
-    it('handles missing navigation data gracefully', () => {
-      // Mock navigation items being empty
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
-      
+  describe('Mobile menu', () => {
+    it('starts closed with an accessible toggle', () => {
       render(<Header />)
-      
-      expect(screen.getByText('A Safe Space For Men')).toBeInTheDocument()
-      
-      consoleSpy.mockRestore()
+      const toggle = screen.getByRole('button', { name: /open menu/i })
+      expect(toggle).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.getAllByRole('link', { name: /donate now/i })).toHaveLength(1)
+    })
+
+    it('opens to show every nav link plus Donate, and updates the toggle label', async () => {
+      const { user } = render(<Header />)
+      await user.click(screen.getByRole('button', { name: /open menu/i }))
+
+      const toggle = screen.getByRole('button', { name: /close menu/i })
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+      for (const [label, href] of NAV_LINKS) {
+        const matches = screen.getAllByRole('link', { name: new RegExp(`^${label}$`, 'i') })
+        expect(matches).toHaveLength(2) // desktop + mobile
+        matches.forEach(m => expect(m).toHaveAttribute('href', href))
+      }
+      const donate = screen.getAllByRole('link', { name: /donate now/i })
+      expect(donate).toHaveLength(2)
+      donate.forEach(d => expect(d).toHaveAttribute('href', '/donate?source=header-nav'))
+    })
+
+    it('closes when a mobile link is clicked', async () => {
+      const { user } = render(<Header />)
+      await user.click(screen.getByRole('button', { name: /open menu/i }))
+      const mobileAbout = screen.getAllByRole('link', { name: /^about$/i })[1]
+      await user.click(mobileAbout)
+      expect(screen.getByRole('button', { name: /open menu/i })).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.getAllByRole('link', { name: /^about$/i })).toHaveLength(1)
+    })
+
+    it('closes when the mobile Donate link is clicked', async () => {
+      const { user } = render(<Header />)
+      await user.click(screen.getByRole('button', { name: /open menu/i }))
+      await user.click(screen.getAllByRole('link', { name: /donate now/i })[1])
+      expect(screen.getAllByRole('link', { name: /donate now/i })).toHaveLength(1)
+    })
+
+    it('closes when the toggle is clicked again', async () => {
+      const { user } = render(<Header />)
+      await user.click(screen.getByRole('button', { name: /open menu/i }))
+      await user.click(screen.getByRole('button', { name: /close menu/i }))
+      expect(screen.getByRole('button', { name: /open menu/i })).toBeInTheDocument()
     })
   })
 })
