@@ -8,6 +8,8 @@ import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import DonationForm from '@/components/forms/DonationForm'
 import EventRegistrationForm from '@/components/forms/EventRegistrationForm'
+import PrivacyPage from '@/app/privacy/page'
+import TermsPage from '@/app/terms/page'
 
 expect.extend(toHaveNoViolations)
 
@@ -26,6 +28,8 @@ describe('Accessibility', () => {
       ['Footer', () => <Footer />],
       ['HomePage', () => <HomePage />],
       ['EventRegistrationForm', () => <EventRegistrationForm eventTitle="Test" eventDate="Jan 1" />],
+      ['PrivacyPage', () => <PrivacyPage />],
+      ['TermsPage', () => <TermsPage />],
     ])('%s has no detectable violations', async (_name, ui) => {
       const { container } = render(ui())
       expect(await axe(container, axeOptions)).toHaveNoViolations()

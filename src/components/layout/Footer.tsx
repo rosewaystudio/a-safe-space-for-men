@@ -3,7 +3,7 @@
 import React from 'react';
 import { 
   AlertTriangle, Phone, MessageSquare, ExternalLink, 
-  MapPin, Mail, Facebook, Twitter, Instagram, Linkedin 
+  MapPin, Mail, Facebook, Instagram 
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -150,48 +150,30 @@ const Footer = () => {
               </li>
             </ul>
 
-            {/* Social Media - Optional, add if you have accounts */}
-            {/* <div className="mt-6">
+            {/* Social Media */}
+            <div className="mt-6">
               <h5 className="font-bold text-sm mb-3">Follow Us</h5>
-              <div className="flex space-x-4"> */}
-                {/* Uncomment and add links when social media accounts are active
+              <div className="flex space-x-4">
                 <a 
-                  href="https://facebook.com/your-page" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-white transition-colors"
-                  aria-label="Facebook"
-                >
-                  <Facebook className="w-5 h-5" />
-                </a>
-                <a 
-                  href="https://twitter.com/your-handle" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-white transition-colors"
-                  aria-label="Twitter"
-                >
-                  <Twitter className="w-5 h-5" />
-                </a>
-                <a 
-                  href="https://instagram.com/your-handle" 
+                  href="https://www.instagram.com/_safespaceformen/" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-gray-400 hover:text-white transition-colors"
                   aria-label="Instagram"
                 >
-                  <Instagram className="w-5 h-5" />
+                  <Instagram className="w-5 h-5" aria-hidden="true" />
                 </a>
                 <a 
-                  href="https://linkedin.com/company/your-company" 
+                  href="https://www.facebook.com/profile.php?id=61571315221300" 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-gray-400 hover:text-white transition-colors"
-                  aria-label="LinkedIn"
+                  aria-label="Facebook"
                 >
-                  <Linkedin className="w-5 h-5" />
+                  <Facebook className="w-5 h-5" aria-hidden="true" />
                 </a>
-                */}
+              </div>
+            </div>
               </div>
             </div>
           </div>

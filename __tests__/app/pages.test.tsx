@@ -12,6 +12,8 @@ import FindSupportRoute, { metadata as findMeta } from '@/app/find-support/page'
 import JoinRoute, { metadata as joinMeta } from '@/app/join/page'
 import NondiscriminationPage from '@/app/nondiscrimination/page'
 import StartHereRoute, { metadata as startMeta } from '@/app/start-here/page'
+import PrivacyPage, { metadata as privacyMeta } from '@/app/privacy/page'
+import TermsPage, { metadata as termsMeta } from '@/app/terms/page'
 import { teamMembers } from '@/data/about-data'
 
 const PAGES: Array<[string, React.ComponentType]> = [
@@ -24,6 +26,8 @@ const PAGES: Array<[string, React.ComponentType]> = [
   ['join', JoinRoute],
   ['nondiscrimination', NondiscriminationPage],
   ['start-here', StartHereRoute],
+  ['privacy', PrivacyPage],
+  ['terms', TermsPage],
 ]
 
 describe('Route pages', () => {
@@ -63,6 +67,8 @@ describe('Route pages', () => {
     ['find-support', findMeta],
     ['join', joinMeta],
     ['start-here', startMeta],
+    ['privacy', privacyMeta],
+    ['terms', termsMeta],
   ])('/%s exports a title and description', (_route, meta) => {
     expect(meta.title).toBeTruthy()
     expect(meta.description).toBeTruthy()
@@ -111,10 +117,51 @@ describe('Route pages', () => {
   })
 
   describe('/events/register', () => {
-    it('renders the registration form and a link back to events', () => {
+    afterEach(() => jest.useRealTimers())
+
+    it('shows the form while the event is upcoming', () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-04-01T12:00:00'))
       render(<EventRegisterPage />)
       expect(screen.getByRole('button', { name: /register for meeting/i })).toBeInTheDocument()
       expect(screen.getByRole('link', { name: /back to events/i })).toHaveAttribute('href', '/events')
+    })
+
+    it('stays open through the end of the event day', () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-04-16T20:00:00'))
+      render(<EventRegisterPage />)
+      expect(screen.getByRole('button', { name: /register for meeting/i })).toBeInTheDocument()
+    })
+
+    it('closes registration after the event and points to events and join', () => {
+      jest.useFakeTimers().setSystemTime(new Date('2026-04-17T09:00:00'))
+      render(<EventRegisterPage />)
+      expect(screen.getByRole('heading', { name: /registration is closed/i })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /register for meeting/i })).not.toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /see upcoming events/i })).toHaveAttribute('href', '/events')
+      expect(screen.getByRole('link', { name: /join our community/i })).toHaveAttribute('href', '/join')
+    })
+
+    it('is excluded from search indexing', () => {
+      expect(registerMeta.robots).toMatchObject({ index: false })
+    })
+  })
+
+  describe('/privacy and /terms', () => {
+    it.each([
+      ['privacy', PrivacyPage],
+      ['terms', TermsPage],
+    ])('/%s puts 988, the text line and 911 up front, and a contact email', (_r, Page) => {
+      const { container } = render(<Page />)
+      expect(container.querySelector('a[href="tel:988"]')).not.toBeNull()
+      expect(container.querySelector('a[href="sms:741741&body=HOME"]')).not.toBeNull()
+      expect(container.querySelector('a[href="tel:911"]')).not.toBeNull()
+      expect(container.querySelector('a[href="mailto:william@asafespaceformen.org"]')).not.toBeNull()
+    })
+
+    it('terms links to the privacy policy and nondiscrimination policy', () => {
+      render(<TermsPage />)
+      expect(screen.getByRole('link', { name: /privacy policy/i })).toHaveAttribute('href', '/privacy')
+      expect(screen.getByRole('link', { name: /nondiscrimination policy/i })).toHaveAttribute('href', '/nondiscrimination')
     })
   })
 

@@ -955,7 +955,7 @@ describe('JoinUsForm Component', () => {
       await user.click(submitButton)
 
       await waitFor(() => {
-        expect(screen.getByRole('link', { name: /explore resources/i })).toHaveAttribute('href', '/resources')
+        expect(screen.getByRole('link', { name: /explore resources/i })).toHaveAttribute('href', '/find-support')
         expect(screen.getByRole('link', { name: /return home/i })).toHaveAttribute('href', '/')
       })
     })

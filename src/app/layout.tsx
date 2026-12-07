@@ -76,7 +76,7 @@ export default function RootLayout({
               "@type": "NonprofitOrganization",
               "name": "A Safe Space For Men",
               "url": "https://asafespaceformen.org",
-              "logo": "https://asafespaceformen.org/images/handshake_wordcloud.png",
+              "logo": "https://asafespaceformen.org/images/handshake-wordcloud.png",
               "description": "Community-based mental health support for men in Detroit. Free support groups, resources, and connections for men dealing with stress, anxiety, depression, and life's challenges.",
               "email": "william@asafespaceformen.org",
               "telephone": "+13139005214",
@@ -91,7 +91,10 @@ export default function RootLayout({
                 "Community Support Groups",
                 "Mental Health Resources"
               ],
-              "sameAs": [],
+              "sameAs": [
+                "https://www.instagram.com/_safespaceformen/",
+                "https://www.facebook.com/profile.php?id=61571315221300"
+              ],
               "nonprofit501Status": "501c3",
               "foundingLocation": {
                 "@type": "Place",

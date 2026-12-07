@@ -360,7 +360,8 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* Upcoming Events */}
+      {/* Upcoming Events - hidden when nothing is scheduled */}
+      {upcomingEvents.length > 0 && (
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12">
@@ -403,6 +404,7 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* Community Partners */}
       <section className="py-16 bg-gray-50">

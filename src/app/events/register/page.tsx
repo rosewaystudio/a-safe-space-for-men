@@ -10,6 +10,7 @@ const eventConfig = {
   title: "Real Men Real Talk - Detroit",
   description: "Stress Less, Live More",
   date: "Thursday, April 16, 2026",
+  isoDate: "2026-04-16", // used to close registration after the event; keep in sync with `date`
   time: "6:00 PM - 8:00 PM",
   location: {
     name: "SafetyZone",
@@ -31,7 +32,14 @@ const eventConfig = {
 export const metadata: Metadata = {
   title: `Register for ${eventConfig.title}`,
   description: `Register for A Safe Space For Men's ${eventConfig.title.toLowerCase()} on ${eventConfig.date}.`,
+  robots: { index: false, follow: true },
 };
+
+// Re-check hourly so registration closes after the event without needing a redeploy
+export const revalidate = 3600;
+
+const isRegistrationOpen = (isoDate: string, now: Date = new Date()) =>
+  new Date(isoDate + 'T23:59:59') >= now;
 
 export default function EventRegisterPage() {
   return (
@@ -100,14 +108,38 @@ export default function EventRegisterPage() {
           </ul>
         </div>
 
-        {/* Registration Form */}
-        <div className="bg-white rounded-lg p-8 shadow-md">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Register for This Meeting</h2>
-          <p className="text-gray-600 mb-6">
-            Please fill out this form to reserve your spot. All information is kept confidential.
-          </p>
-          <EventRegistrationForm eventDate={eventConfig.date} eventTitle={eventConfig.title} />
-        </div>
+        {/* Registration Form (or closed notice once the event has passed) */}
+        {isRegistrationOpen(eventConfig.isoDate) ? (
+          <div className="bg-white rounded-lg p-8 shadow-md">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Register for This Meeting</h2>
+            <p className="text-gray-600 mb-6">
+              Please fill out this form to reserve your spot. All information is kept confidential.
+            </p>
+            <EventRegistrationForm eventDate={eventConfig.date} eventTitle={eventConfig.title} />
+          </div>
+        ) : (
+          <div className="bg-white rounded-lg p-8 shadow-md text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Registration Is Closed</h2>
+            <p className="text-gray-600 mb-6">
+              This meeting has already taken place. Check our events page for upcoming gatherings,
+              or join our community to hear about the next one.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                href="/events"
+                className="inline-flex items-center justify-center bg-emerald-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition-colors"
+              >
+                See Upcoming Events
+              </Link>
+              <Link
+                href="/join"
+                className="inline-flex items-center justify-center border-2 border-emerald-600 text-emerald-600 px-6 py-3 rounded-lg font-semibold hover:bg-emerald-50 transition-colors"
+              >
+                Join Our Community
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Additional Info */}
         <div className="mt-8 text-center">

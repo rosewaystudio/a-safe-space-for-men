@@ -17,7 +17,7 @@ describe('sitemap.ts', () => {
   const urls = entries.map(e => e.url)
 
   it('lists every public page on the canonical host', () => {
-    ;['', '/about', '/donate', '/events', '/find-support', '/join', '/nondiscrimination', '/start-here'].forEach(p =>
+    ;['', '/about', '/donate', '/events', '/find-support', '/join', '/nondiscrimination', '/start-here', '/privacy', '/terms'].forEach(p =>
       expect(urls).toContain(`https://asafespaceformen.org${p}`)
     )
   })

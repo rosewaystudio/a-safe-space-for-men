@@ -88,7 +88,28 @@ describe('Footer', () => {
     })
   })
 
+  describe('Social media', () => {
+    it.each([
+      ['Instagram', 'https://www.instagram.com/_safespaceformen/'],
+      ['Facebook', 'https://www.facebook.com/profile.php?id=61571315221300'],
+    ])('links %s with an accessible label, in a new tab', (label, href) => {
+      render(<Footer />)
+      const link = screen.getByRole('link', { name: label })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
+    })
+  })
+
   describe('Legal and credits', () => {
+    it.each([
+      ['Privacy Policy', '/privacy'],
+      ['Terms of Service', '/terms'],
+    ])('links the %s', (label, href) => {
+      render(<Footer />)
+      expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', href)
+    })
+
     it('links the nondiscrimination policy', () => {
       render(<Footer />)
       expect(screen.getByRole('link', { name: /nondiscrimination policy/i })).toHaveAttribute(

@@ -23,7 +23,12 @@ const EventsPage = () => {
     { id: 'awareness', name: 'Awareness Campaigns', icon: <AlertCircle className="w-4 h-4" /> }
   ];
 
-  const filteredEvents = events.filter(event => {
+  // Past events are hidden; an event stays listed through the end of its day
+  const now = new Date();
+  const isUpcomingOrRecurring = (event: Event) =>
+    event.recurring || new Date(event.date + 'T23:59:59') >= now;
+
+  const filteredEvents = events.filter(isUpcomingOrRecurring).filter(event => {
     const matchesSearch = event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          event.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          event.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));

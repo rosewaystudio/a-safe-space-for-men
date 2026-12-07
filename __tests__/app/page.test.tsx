@@ -113,10 +113,11 @@ describe('HomePage', () => {
       ).toHaveAttribute('href', '/events')
     })
 
-    it('renders no event cards when there are no upcoming events', () => {
+    it('hides the whole section when there are no upcoming events', () => {
       mockUpcoming.mockReturnValue([])
       render(<HomePage />)
-      expect(within(sectionByHeading(/upcoming events/i)).queryAllByRole('article')).toHaveLength(0)
+      expect(screen.queryByRole('heading', { name: /upcoming events/i })).not.toBeInTheDocument()
+      expect(screen.queryAllByRole('article')).toHaveLength(0)
     })
   })
 

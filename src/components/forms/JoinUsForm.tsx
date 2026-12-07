@@ -203,7 +203,7 @@ const JoinUsForm = () => {
           </div>
           <div className="space-y-4">
             <a
-              href="/resources"
+              href="/find-support"
               className="inline-block bg-emerald-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition-colors mr-4"
             >
               Explore Resources
@@ -611,6 +611,11 @@ const JoinUsForm = () => {
               I acknowledge the disclaimer above regarding mental health crises. *
             </span>
           </label>
+          <p className="text-xs text-gray-500">
+            See our{' '}
+            <a href="/privacy" className="text-emerald-600 hover:underline">Privacy Policy</a> and{' '}
+            <a href="/terms" className="text-emerald-600 hover:underline">Terms of Service</a>.
+          </p>
         </div>
 
         {/* Submit Button */}

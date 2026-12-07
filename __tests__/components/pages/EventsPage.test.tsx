@@ -20,10 +20,11 @@ const make = (overrides: Partial<Event>): Event => ({
 })
 
 const fixtures: Event[] = [
-  make({ id: 1, title: 'Barbershop Talk', category: 'support-group', tags: ['Anxiety'], recurring: true }),
+  make({ id: 1, title: 'Barbershop Talk', category: 'support-group', tags: ['Anxiety'], recurring: true, date: '2000-06-01' }),
   make({ id: 2, title: 'Wellness Workshop', category: 'workshop', locationType: 'virtual', date: '2099-02-01',
     registrationLink: 'https://example.org/register' }),
-  make({ id: 3, title: 'Community Day', category: 'community', locationType: 'hybrid', date: '2000-01-01' }),
+  make({ id: 3, title: 'Community Day', category: 'community', locationType: 'hybrid', date: '2099-04-01' }),
+  make({ id: 4, title: 'Old Awareness Walk', category: 'awareness', date: '2000-01-01' }),
 ]
 
 const countText = () => screen.getByText(/^\d+ events?$/)
@@ -33,12 +34,18 @@ describe('EventsPage', () => {
   beforeEach(() => events.splice(0, events.length, ...fixtures))
   afterAll(() => events.splice(0, events.length, ...original))
 
-  it('renders one h1 and every event by default, sorted by date', () => {
+  it('renders one h1 and the current events by default, sorted by date', () => {
     render(<EventsPage />)
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(countText()).toHaveTextContent('3 events')
     const titles = screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)
-    expect(titles.slice(0, 3)).toEqual(['Community Day', 'Wellness Workshop', 'Barbershop Talk'])
+    expect(titles.slice(0, 3)).toEqual(['Barbershop Talk', 'Wellness Workshop', 'Community Day'])
+  })
+
+  it('hides past one-time events but keeps recurring ones', () => {
+    render(<EventsPage />)
+    expect(screen.queryByRole('heading', { level: 3, name: 'Old Awareness Walk' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'Barbershop Talk' })).toBeInTheDocument()
   })
 
   it('filters by category', async () => {
@@ -74,12 +81,5 @@ describe('EventsPage', () => {
     render(<EventsPage />)
     const register = screen.getAllByRole('link', { name: /^register$/i }).map(a => a.getAttribute('href'))
     expect(register).toEqual(['https://example.org/register', '/join'])
-  })
-
-  it('marks past events instead of offering registration', () => {
-    render(<EventsPage />)
-    const card = screen.getByRole('heading', { level: 3, name: 'Community Day' }).closest('div.bg-white') as HTMLElement
-    expect(within(card).getByText(/past event/i)).toBeInTheDocument()
-    expect(within(card).queryByRole('link', { name: /^register$/i })).not.toBeInTheDocument()
   })
 })

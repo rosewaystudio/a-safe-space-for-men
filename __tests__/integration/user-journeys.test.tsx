@@ -28,7 +28,9 @@ const SHIPPED_ROUTES = [
   '/find-support',
   '/join',
   '/nondiscrimination',
+  '/privacy',
   '/start-here',
+  '/terms',
 ]
 
 describe('Critical user journeys (Header + HomePage + Footer)', () => {
@@ -77,13 +79,8 @@ describe('Critical user journeys (Header + HomePage + Footer)', () => {
     })
   })
 
-  it('header and home page internal links only point at routes that exist', () => {
-    render(
-      <>
-        <Header />
-        <HomePage />
-      </>
-    )
+  it('every internal link in the header, home page and footer points at a route that exists', () => {
+    renderSite()
     const internal = screen
       .getAllByRole('link')
       .map(a => a.getAttribute('href') ?? '')
